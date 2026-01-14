@@ -1,0 +1,25 @@
+# Check local password policy
+net accounts
+
+# For domain systems, check GPO applied settings
+if((Get-WmiObject -Class Win32_ComputerSystem).PartOfDomain){
+    gpresult /H "C:\Temp\GPResult.html"
+    
+    # Get password policy from domain
+    Get-ADDefaultDomainPasswordPolicy | 
+        Select-Object ComplexityEnabled, MinPasswordLength, 
+        MaxPasswordAge, MinPasswordAge, PasswordHistoryCount |
+        Format-List
+}
+
+# Check for fine-grained password policies (if AD available)
+if((Get-WmiObject -Class Win32_ComputerSystem).PartOfDomain){
+    try {
+        Get-ADFineGrainedPasswordPolicy -Filter * | 
+            Select-Object Name, Precedence, ComplexityEnabled, 
+            MinPasswordLength, PasswordHistoryCount |
+            Format-Table -AutoSize
+    } catch {
+        Write-Host "No fine-grained password policies or insufficient permissions"
+    }
+}
