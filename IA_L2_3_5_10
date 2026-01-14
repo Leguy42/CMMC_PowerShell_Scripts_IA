@@ -1,0 +1,13 @@
+# Check for reversible encryption setting (should be disabled)
+net accounts | Select-String "password"
+
+# Check for accounts with reversible encryption enabled
+if((Get-WmiObject -Class Win32_ComputerSystem).PartOfDomain){
+    Search-ADAccount -PasswordNeverExpires | 
+        Select-Object Name, SamAccountName, Enabled | 
+        Export-Csv -Path "C:\Temp\AccountsPasswordNeverExpires.csv" -NoTypeInformation
+}
+
+# Check local password storage settings
+Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" |
+    Select-Object NoLMHash | Format-List
