@@ -1,0 +1,8 @@
+# Check password history count
+net accounts | Select-String "Length of password history"
+
+# For domain
+if((Get-WmiObject -Class Win32_ComputerSystem).PartOfDomain){
+    Get-ADDefaultDomainPasswordPolicy | 
+        Select-Object PasswordHistoryCount | Format-List
+}
